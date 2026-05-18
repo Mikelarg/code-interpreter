@@ -9,7 +9,10 @@ ENV PIP_DEFAULT_TIMEOUT=100 \
     UV_SYSTEM_PYTHON=true \
     JUPYTER_CONFIG_PATH=/root/.jupyter \
     IPYTHON_CONFIG_PATH=/root/.ipython \
-    SERVER_PATH=/root/.server
+    SERVER_PATH=/root/.server \
+    BUN_INSTALL=/root/.bun \
+    PNPM_HOME=/root/.local/share/pnpm \
+    PATH=/root/.bun/bin:/root/.local/share/pnpm:$PATH
 
 # System dependencies
 RUN apt-get update && \
@@ -23,10 +26,33 @@ RUN apt-get update && \
     fonts-noto-cjk \
     ca-certificates \
     s3fs \
-    wget && \
-    curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
+    wget \
+    unzip \
+    zip \
+    xz-utils \
+    procps \
+    ripgrep \
+    fd-find \
+    less \
+    tree \
+    lsof \
+    netcat-openbsd \
+    dnsutils \
+    openssh-client && \
+    rm -rf /var/lib/apt/lists/*
+
+# Node.js + pnpm
+RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && \
     apt-get update && \
-    DEBIAN_FRONTEND=noninteractive DEBCONF_NOWARNINGS=yes apt-get install -y nodejs
+    DEBIAN_FRONTEND=noninteractive DEBCONF_NOWARNINGS=yes apt-get install -y nodejs && \
+    rm -rf /var/lib/apt/lists/* && \
+    corepack enable && \
+    corepack prepare pnpm@latest --activate
+
+# Bun
+RUN curl -fsSL https://bun.sh/install | bash && \
+    ln -s /root/.bun/bin/bun /usr/local/bin/bun && \
+    ln -s /root/.bun/bin/bunx /usr/local/bin/bunx
 
 # Python dependencies
 COPY requirements.txt requirements.txt
