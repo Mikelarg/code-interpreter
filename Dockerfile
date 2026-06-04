@@ -24,6 +24,8 @@ RUN apt-get update && \
     jq \
     sudo \
     fonts-noto-cjk \
+    fonts-liberation \
+    fonts-noto-color-emoji \
     ca-certificates \
     s3fs \
     wget \
@@ -38,8 +40,22 @@ RUN apt-get update && \
     lsof \
     netcat-openbsd \
     dnsutils \
-    openssh-client && \
+    openssh-client \
+    ffmpeg && \
     rm -rf /var/lib/apt/lists/*
+
+# Chromium for headless rendering (Hyperframes / Puppeteer)
+RUN apt-get update && \
+    DEBIAN_FRONTEND=noninteractive DEBCONF_NOWARNINGS=yes apt-get install -y --no-install-recommends \
+    chromium && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN printf '#!/bin/sh\nexec /usr/bin/chromium --no-sandbox --disable-dev-shm-usage "$@"\n' \
+        > /usr/local/bin/chromium-headless && \
+    chmod +x /usr/local/bin/chromium-headless
+
+ENV PUPPETEER_SKIP_DOWNLOAD=true \
+    PUPPETEER_EXECUTABLE_PATH=/usr/local/bin/chromium-headless
 
 # Node.js + pnpm
 RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && \
