@@ -12,3 +12,4 @@ wheels/
 # OpenMemory - IDE/Assistant specific rules
 .cursor/rules/openmemory.mdc
 .env
+.idea
